@@ -90,6 +90,11 @@ class Company extends Eloquent implements Ownable
         return $this->hasMany('App\Models\Document\Document');
     }
 
+    public function tax_obligations()
+    {
+        return $this->hasMany('App\Models\Document\TaxObligation');
+    }
+
     public function document_histories()
     {
         return $this->hasMany('App\Models\Document\DocumentHistory');

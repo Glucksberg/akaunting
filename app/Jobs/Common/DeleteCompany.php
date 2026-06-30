@@ -89,6 +89,7 @@ class DeleteCompany extends Job implements ShouldDelete
             'reports',
             'settings',
             'taxes',
+            'tax_obligations',
             'transaction_taxes',
             'transactions',
             'transfers',

@@ -3,6 +3,7 @@
 namespace Tests\Feature\Common;
 
 use App\Models\Common\Company;
+use App\Models\Document\TaxObligation;
 use Tests\Feature\FeatureTestCase;
 
 class CompaniesTest extends FeatureTestCase
@@ -98,6 +99,31 @@ class CompaniesTest extends FeatureTestCase
             ->assertOk();
 
         $this->assertFlashLevel('success');
+    }
+
+    public function testItShouldDeleteCompanyTaxObligations()
+    {
+        $request = $this->getRequest();
+
+        $company = $this->createCompany($request);
+
+        $tax_obligation = TaxObligation::create([
+            'company_id'   => $company->id,
+            'document_id'  => 1,
+            'tax_type'     => 'INSS',
+            'competence'   => '2026-06',
+            'created_from' => 'core::tests',
+        ]);
+
+        $this->loginAs()
+            ->delete(route('companies.destroy', $company->id))
+            ->assertOk();
+
+        $this->assertFlashLevel('success');
+
+        $this->assertSoftDeleted('tax_obligations', [
+            'id' => $tax_obligation->id,
+        ]);
     }
 
     public function getRequest(): array

@@ -8,6 +8,8 @@ use App\Jobs\Document\UpdateDocument;
 use App\Models\Banking\Transaction;
 use App\Models\Common\Contact;
 use App\Models\Document\Document;
+use App\Models\Document\TaxObligation;
+use App\Models\Setting\Category;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\File;
@@ -57,6 +59,88 @@ class BillsTest extends FeatureTestCase
 
         $this->assertDatabaseHas('documents', [
             'document_number' => $request['document_number'],
+        ]);
+    }
+
+    public function testItShouldSeeTaxObligationListPage()
+    {
+        $this->loginAs()
+            ->get(route('tax-obligations.index'))
+            ->assertStatus(200)
+            ->assertSeeText(trans_choice('tax_obligations.tax_obligations', 2));
+    }
+
+    public function testItShouldCreateTaxObligationAsBill()
+    {
+        $vendor = Contact::factory()->vendor()->enabled()->create();
+        $category = Category::factory()->expense()->enabled()->create();
+
+        $request = [
+            'tax_type' => 'INSS',
+            'competence' => '2026-06',
+            'issued_at' => '2026-06-29',
+            'due_at' => '2026-07-20',
+            'amount' => '1500',
+            'contact_id' => $vendor->id,
+            'category_id' => $category->id,
+            'revenue_code' => '1234',
+        ];
+
+        $this->loginAs()
+            ->post(route('tax-obligations.store'), $request)
+            ->assertStatus(200);
+
+        $this->assertFlashLevel('success');
+
+        $tax_obligation = TaxObligation::first();
+
+        $this->assertNotNull($tax_obligation);
+        $this->assertEquals('INSS', $tax_obligation->tax_type);
+        $this->assertEquals('2026-06', $tax_obligation->competence);
+
+        $this->assertDatabaseHas('documents', [
+            'id' => $tax_obligation->document_id,
+            'type' => Document::BILL_TYPE,
+            'status' => 'received',
+            'contact_id' => $vendor->id,
+            'category_id' => $category->id,
+            'amount' => 1500,
+        ]);
+    }
+
+    public function testItShouldCreateTaxObligationInDefaultCurrency()
+    {
+        $vendor_currency_code = collect(array_keys(config('money.currencies')))
+            ->first(fn ($code) => $code !== default_currency());
+
+        $this->assertNotEmpty($vendor_currency_code);
+
+        $vendor = Contact::factory()->vendor()->enabled()->create([
+            'currency_code' => $vendor_currency_code,
+        ]);
+        $category = Category::factory()->expense()->enabled()->create();
+
+        $request = [
+            'tax_type' => 'INSS',
+            'competence' => '2026-06',
+            'issued_at' => '2026-06-29',
+            'due_at' => '2026-07-20',
+            'amount' => '1500',
+            'contact_id' => $vendor->id,
+            'category_id' => $category->id,
+        ];
+
+        $this->loginAs()
+            ->post(route('tax-obligations.store'), $request)
+            ->assertStatus(200);
+
+        $tax_obligation = TaxObligation::first();
+
+        $this->assertDatabaseHas('documents', [
+            'id' => $tax_obligation->document_id,
+            'type' => Document::BILL_TYPE,
+            'currency_code' => default_currency(),
+            'amount' => 1500,
         ]);
     }
 

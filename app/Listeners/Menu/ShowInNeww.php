@@ -39,6 +39,11 @@ class ShowInNeww
             $menu->route('bills.create', $title, [], 40, ['icon' => 'file_open']);
         }
 
+        $title = trim(trans_choice('tax_obligations.tax_obligations', 1));
+        if ($this->canAccessMenuItem($title, 'create-purchases-bills')) {
+            $menu->route('tax-obligations.create', $title, [], 45, ['icon' => 'receipt_long']);
+        }
+
         $title = trim(trans_choice('general.expenses', 1));
         if ($this->canAccessMenuItem($title, 'create-banking-transactions')) {
             $menu->route('transactions.create', $title, ['type' => 'expense'], 50, ['icon' => 'paid']);

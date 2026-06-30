@@ -64,6 +64,11 @@ class ShowInAdmin
                     $sub->route('bills.index', $title, [], 10, $attr);
                 }
 
+                $title = trim(trans_choice('tax_obligations.tax_obligations', 2));
+                if ($this->canAccessMenuItem($title, 'read-purchases-bills')) {
+                    $sub->route('tax-obligations.index', $title, [], 15, $attr);
+                }
+
                 $title = trim(trans_choice('general.vendors', 2));
                 if ($this->canAccessMenuItem($title, 'read-purchases-vendors')) {
                     $sub->route('vendors.index', $title, [], 20, $attr);

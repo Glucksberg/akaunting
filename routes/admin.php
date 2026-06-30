@@ -99,6 +99,9 @@ Route::group(['prefix' => 'sales'], function () {
 });
 
 Route::group(['prefix' => 'purchases'], function () {
+    Route::get('tax-obligations/{tax_obligation}', 'Purchases\TaxObligations@show')->whereNumber('tax_obligation')->name('tax-obligations.show');
+    Route::resource('tax-obligations', 'Purchases\TaxObligations', ['only' => ['index', 'create', 'store'], 'middleware' => ['date.format', 'money', 'dropzone']]);
+
     Route::get('bills/{bill}/received', 'Purchases\Bills@markReceived')->name('bills.received');
     Route::get('bills/{bill}/cancelled', 'Purchases\Bills@markCancelled')->name('bills.cancelled');
     Route::get('bills/{bill}/restore', 'Purchases\Bills@restoreBill')->name('bills.restore');
