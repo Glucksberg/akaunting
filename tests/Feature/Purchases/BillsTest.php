@@ -76,6 +76,8 @@ class BillsTest extends FeatureTestCase
             ->get(route('tax-obligations.create'))
             ->assertStatus(200)
             ->assertSeeText(trans('general.title.new', ['type' => trans_choice('tax_obligations.tax_obligations', 1)]))
+            ->assertSee('form-select-contact_id', false)
+            ->assertSee('form-select-category_id', false)
             ->assertSee('public/js/purchases/tax-obligations.min.js', false);
     }
 

@@ -2,7 +2,7 @@
     type="vendor"
     option-style="height: 4rem;"
     {{ $attributes }}
-/>
+>
     <x-slot name="option">
         <template #option="{option}">
             <span class="w-full flex h-16 items-center">
