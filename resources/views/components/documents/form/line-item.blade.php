@@ -325,9 +325,8 @@
                                             'key' => 'id',
                                             'value' => 'title'
                                         ]) }}"
-                                        @interface="row_tax.id = $event"
-                                        @change="onCalculateTotal()"
-                                        @new="dynamic_taxes.push($event)"
+                                        @interface="onChangeTax(index, row_tax_index, $event)"
+                                        @new="onNewTax(index, row_tax_index, $event)"
                                         :form-error="form.errors.get('items.' + index + '.taxes')"
                                         :no-data-text="'{{ trans('general.no_data') }}'"
                                         :no-matching-data-text="'{{ trans('general.no_matching_data') }}'"
@@ -432,9 +431,8 @@
                                             'key' => 'id',
                                             'value' => 'title'
                                         ]) }}"
-                                        @interface="tax_id = $event"
-                                        @visible-change="onSelectedTax(index)"
-                                        @new="dynamic_taxes.push($event)"
+                                        @interface="onSelectedTax(index, $event)"
+                                        @new="onNewTax(index, null, $event)"
                                         :form-error="form.errors.get('items.' + index + '.taxes')"
                                         :no-data-text="'{{ trans('general.no_data') }}'"
                                         :no-matching-data-text="'{{ trans('general.no_matching_data') }}'"

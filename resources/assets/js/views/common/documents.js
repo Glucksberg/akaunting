@@ -650,15 +650,24 @@ const app = new Vue({
             }.bind(this), 800);
         },
 
-        onSelectedTax(item_index) {
-            if (! this.tax_id || this.tax_id == '') {
+        onSelectedTax(item_index, tax_id) {
+            if (! tax_id || tax_id == '') {
+                return;
+            }
+
+            this.ensureItemTaxIds(item_index);
+
+            if (this.form.items[item_index].tax_ids.some((item_tax_id) => item_tax_id == tax_id)) {
+                this.tax_id = '';
+                this.items[item_index].add_tax = false;
+
                 return;
             }
 
             let selected_tax;
 
             this.dynamic_taxes.forEach(function(tax) {
-                if (tax.id == this.tax_id) {
+                if (tax.id == tax_id) {
                     selected_tax = tax;
                 }
             }, this);
@@ -670,13 +679,13 @@ const app = new Vue({
                     price: 0
                 });
 
-                this.form.items[item_index].tax_ids.push(this.tax_id);
+                this.form.items[item_index].tax_ids.push(tax_id);
 
-                if (this.taxes.includes(this.tax_id)) {
-                    this.taxes[this.tax_id].push(this.items[item_index].item_id);
+                if (this.taxes.includes(tax_id)) {
+                    this.taxes[tax_id].push(this.items[item_index].item_id);
                 } else {
-                    this.taxes[this.tax_id] = [];
-                    this.taxes[this.tax_id].push(this.items[item_index].item_id);
+                    this.taxes[tax_id] = [];
+                    this.taxes[tax_id].push(this.items[item_index].item_id);
                 }
             }
 
@@ -684,6 +693,36 @@ const app = new Vue({
             this.items[item_index].add_tax = false;
 
             this.onCalculateTotal();
+        },
+
+        onNewTax(item_index, tax_index, tax) {
+            if (! tax || ! tax.id) {
+                return;
+            }
+
+            let exists = this.dynamic_taxes.some((dynamic_tax) => dynamic_tax.id == tax.id);
+
+            if (! exists) {
+                this.dynamic_taxes.push(tax);
+            }
+
+            if (tax_index === null) {
+                this.onSelectedTax(item_index, tax.id);
+
+                return;
+            }
+
+            this.onChangeTax(item_index, tax_index, tax.id);
+        },
+
+        ensureItemTaxIds(item_index) {
+            if (! Array.isArray(this.items[item_index].tax_ids)) {
+                this.$set(this.items[item_index], 'tax_ids', []);
+            }
+
+            if (! Array.isArray(this.form.items[item_index].tax_ids)) {
+                this.$set(this.form.items[item_index], 'tax_ids', []);
+            }
         },
 
         // remove document item row => row_id = index
@@ -745,6 +784,10 @@ const app = new Vue({
         },
 
         onAddTax(item_index) {
+            if (this.items[item_index].add_tax) {
+                return;
+            }
+
             this.items[item_index].add_tax = true;
         },
 
@@ -777,6 +820,36 @@ const app = new Vue({
 
             this.items[item_index].tax_ids.splice(tax_index, 1);
             this.form.items[item_index].tax_ids.splice(tax_index, 1);
+
+            this.onCalculateTotal();
+        },
+
+        onChangeTax(item_index, tax_index, tax_id) {
+            if (! tax_id || tax_id == '') {
+                return;
+            }
+
+            this.ensureItemTaxIds(item_index);
+
+            let selected_tax;
+
+            this.dynamic_taxes.forEach(function(tax) {
+                if (tax.id == tax_id) {
+                    selected_tax = tax;
+                }
+            }, this);
+
+            if (! selected_tax) {
+                return;
+            }
+
+            this.$set(this.items[item_index].tax_ids, tax_index, {
+                id: selected_tax.id,
+                name: selected_tax.title,
+                price: this.items[item_index].tax_ids[tax_index].price,
+            });
+
+            this.$set(this.form.items[item_index].tax_ids, tax_index, tax_id);
 
             this.onCalculateTotal();
         },
