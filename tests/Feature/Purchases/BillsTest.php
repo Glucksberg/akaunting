@@ -78,6 +78,7 @@ class BillsTest extends FeatureTestCase
             ->assertSeeText(trans('general.title.new', ['type' => trans_choice('tax_obligations.tax_obligations', 1)]))
             ->assertSee('form-select-contact_id', false)
             ->assertSee('form-select-category_id', false)
+            ->assertSee('tax_type_custom', false)
             ->assertSee('public/js/purchases/tax-obligations.min.js', false);
     }
 
@@ -116,6 +117,46 @@ class BillsTest extends FeatureTestCase
             'contact_id' => $vendor->id,
             'category_id' => $category->id,
             'amount' => 1500,
+        ]);
+    }
+
+    public function testItShouldCreateTaxObligationWithCustomType()
+    {
+        $vendor = Contact::factory()->vendor()->enabled()->create();
+        $category = Category::factory()->expense()->enabled()->create();
+
+        $request = [
+            'tax_type' => 'OTHER',
+            'tax_type_custom' => 'ICMS',
+            'competence' => '2026-06',
+            'issued_at' => '2026-06-29',
+            'due_at' => '2026-07-20',
+            'amount' => '250',
+            'contact_id' => $vendor->id,
+            'category_id' => $category->id,
+        ];
+
+        $this->loginAs()
+            ->post(route('tax-obligations.store'), $request)
+            ->assertStatus(200);
+
+        $this->assertFlashLevel('success');
+
+        $tax_obligation = TaxObligation::first();
+
+        $this->assertNotNull($tax_obligation);
+        $this->assertEquals('ICMS', $tax_obligation->tax_type);
+
+        $this->assertDatabaseHas('documents', [
+            'id' => $tax_obligation->document_id,
+            'type' => Document::BILL_TYPE,
+            'amount' => 250,
+        ]);
+
+        $this->assertDatabaseHas('document_items', [
+            'document_id' => $tax_obligation->document_id,
+            'name' => 'ICMS',
+            'price' => 250,
         ]);
     }
 

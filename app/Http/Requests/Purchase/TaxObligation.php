@@ -21,6 +21,7 @@ class TaxObligation extends FormRequest
 
         return [
             'tax_type'             => 'required|string|max:50',
+            'tax_type_custom'      => 'required_if:tax_type,OTHER|nullable|string|max:50',
             'competence'           => 'required|date_format:Y-m',
             'issued_at'            => 'required|date_format:Y-m-d H:i:s|before_or_equal:due_at',
             'due_at'               => 'required|date_format:Y-m-d H:i:s|after_or_equal:issued_at',

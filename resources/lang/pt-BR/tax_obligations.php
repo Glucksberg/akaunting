@@ -3,6 +3,8 @@
 return [
     'tax_obligations' => 'Imposto a pagar|Impostos a pagar',
     'competence' => 'Competência',
+    'custom_type' => 'Tipo personalizado',
+    'custom_type_placeholder' => 'Ex.: ICMS, PIS, COFINS',
     'assessment_period' => 'Período de apuração',
     'assessment_start_at' => 'Início da apuração',
     'assessment_end_at' => 'Fim da apuração',

@@ -3,6 +3,8 @@
 return [
     'tax_obligations' => 'Tax Payable|Taxes Payable',
     'competence' => 'Period',
+    'custom_type' => 'Custom Type',
+    'custom_type_placeholder' => 'E.g. VAT, Excise, Payroll Tax',
     'assessment_period' => 'Assessment Period',
     'assessment_start_at' => 'Assessment Start',
     'assessment_end_at' => 'Assessment End',

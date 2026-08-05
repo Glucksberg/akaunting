@@ -71,7 +71,7 @@ class TaxObligations extends Controller
                 $vendor = Contact::vendor()->findOrFail($request->get('contact_id'));
                 $category = Category::expense()->findOrFail($request->get('category_id'));
                 $currency_code = default_currency();
-                $tax_type = $this->getTaxTypeName($request->get('tax_type'));
+                $tax_type = $this->getTaxTypeName($request);
 
                 $document_request = $this->getDocumentRequest($request, $vendor, $category, $tax_type, $currency_code);
 
@@ -82,7 +82,7 @@ class TaxObligations extends Controller
                 return TaxObligation::create([
                     'company_id'           => company_id(),
                     'document_id'          => $bill->id,
-                    'tax_type'             => $request->get('tax_type'),
+                    'tax_type'             => $tax_type,
                     'competence'           => $request->get('competence'),
                     'assessment_start_at'  => $request->get('assessment_start_at'),
                     'assessment_end_at'    => $request->get('assessment_end_at'),
@@ -226,8 +226,14 @@ class TaxObligations extends Controller
         ];
     }
 
-    protected function getTaxTypeName(string $type): string
+    protected function getTaxTypeName(Request $request): string
     {
+        $type = (string) $request->get('tax_type');
+
+        if ($type === 'OTHER' && $request->filled('tax_type_custom')) {
+            return trim($request->get('tax_type_custom'));
+        }
+
         return $this->getTaxTypes()[$type] ?? $type;
     }
 }
