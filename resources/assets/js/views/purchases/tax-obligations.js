@@ -25,8 +25,13 @@ const app = new Vue({
     ],
 
     data: function () {
+        let form = new Form('tax-obligation');
+
+        form.tax_type = form.tax_type || '';
+        form.tax_type_custom = form.tax_type_custom || '';
+
         return {
-            form: new Form('tax-obligation'),
+            form: form,
         }
     },
 });
