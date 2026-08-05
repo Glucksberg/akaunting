@@ -135,6 +135,10 @@
                     <x-slot name="first">
                         @stack('contact_name_td_inside_start')
                         {{ $item->contact_name }}
+
+                        @if ($item->relationLoaded('tax_obligation') && $item->tax_obligation)
+                            <x-show.status background-color="bg-blue-100" text-color="text-blue-600" text-status="{{ trans('tax_obligations.badge') }}" />
+                        @endif
                         @stack('contact_name_td_inside_end')
                     </x-slot>
                     @endif

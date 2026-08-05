@@ -29,7 +29,7 @@ class Bills extends Controller
     {
         $this->setActiveTabForDocuments();
 
-        $bills = Document::bill()->with('contact', 'items', 'items.taxes', 'item_taxes', 'last_history', 'transactions', 'totals', 'histories', 'media')->collect(['issued_at' => 'desc']);
+        $bills = Document::bill()->with('contact', 'items', 'items.taxes', 'item_taxes', 'last_history', 'transactions', 'totals', 'histories', 'media', 'tax_obligation')->collect(['issued_at' => 'desc']);
 
         $total_bills = Document::bill()->count();
 
@@ -57,6 +57,7 @@ class Bills extends Controller
             'transactions',
             'recurring',
             'children',
+            'tax_obligation',
         ]);
 
         return view('purchases.bills.show', compact('bill'));

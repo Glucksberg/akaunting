@@ -37,6 +37,10 @@
         />
     </x-slot>
 
+    @push('attachment_end')
+        @include('purchases.tax_obligations._fiscal_block', ['bill' => $bill])
+    @endpush
+
     @push('stylesheet')
         <link rel="stylesheet" href="{{ asset('public/css/print.css?v=' . version('short')) }}" type="text/css">
     @endpush

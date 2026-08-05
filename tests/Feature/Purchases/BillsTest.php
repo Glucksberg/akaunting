@@ -254,6 +254,144 @@ class BillsTest extends FeatureTestCase
         Carbon::setTestNow();
     }
 
+    public function testItShouldSeeTaxBadgeOnBillListWhenTaxObligationExists()
+    {
+        $vendor = Contact::factory()->vendor()->enabled()->create();
+        $category = Category::factory()->expense()->enabled()->create();
+
+        $request = [
+            'tax_type' => 'FGTS',
+            'competence' => '2026-06',
+            'issued_at' => '2026-06-29',
+            'due_at' => '2026-07-20',
+            'amount' => '450',
+            'contact_id' => $vendor->id,
+            'category_id' => $category->id,
+        ];
+
+        $this->loginAs()
+            ->post(route('tax-obligations.store'), $request)
+            ->assertStatus(200);
+
+        $this->loginAs()
+            ->get(route('bills.index'))
+            ->assertStatus(200)
+            ->assertSeeText(trans('tax_obligations.badge'));
+    }
+
+    public function testItShouldSeeFiscalBlockOnBillShowPageWhenTaxObligationExists()
+    {
+        $vendor = Contact::factory()->vendor()->enabled()->create();
+        $category = Category::factory()->expense()->enabled()->create();
+
+        $request = [
+            'tax_type' => 'ISS',
+            'competence' => '2026-06',
+            'issued_at' => '2026-06-29',
+            'due_at' => '2026-07-20',
+            'amount' => '600',
+            'contact_id' => $vendor->id,
+            'category_id' => $category->id,
+            'revenue_code' => '9876',
+        ];
+
+        $this->loginAs()
+            ->post(route('tax-obligations.store'), $request)
+            ->assertStatus(200);
+
+        $tax_obligation = TaxObligation::first();
+
+        $this->loginAs()
+            ->get(route('bills.show', $tax_obligation->document_id))
+            ->assertStatus(200)
+            ->assertSeeText(trans('tax_obligations.block_title'))
+            ->assertSeeText('ISS')
+            ->assertSeeText('9876');
+    }
+
+    public function testItShouldNotSeeFiscalBlockOnBillShowPageWithoutTaxObligation()
+    {
+        $request = $this->getRequest();
+
+        $bill = $this->dispatch(new CreateDocument($request));
+
+        $this->loginAs()
+            ->get(route('bills.show', $bill->id))
+            ->assertStatus(200)
+            ->assertDontSeeText(trans('tax_obligations.block_title'));
+    }
+
+    public function testItShouldDeleteTaxObligationMetadataWhenBillIsDeleted()
+    {
+        $vendor = Contact::factory()->vendor()->enabled()->create();
+        $category = Category::factory()->expense()->enabled()->create();
+
+        $request = [
+            'tax_type' => 'DAS',
+            'competence' => '2026-06',
+            'issued_at' => '2026-06-29',
+            'due_at' => '2026-07-20',
+            'amount' => '300',
+            'contact_id' => $vendor->id,
+            'category_id' => $category->id,
+        ];
+
+        $this->loginAs()
+            ->post(route('tax-obligations.store'), $request)
+            ->assertStatus(200);
+
+        $tax_obligation = TaxObligation::first();
+
+        $this->loginAs()
+            ->delete(route('bills.destroy', $tax_obligation->document_id))
+            ->assertStatus(200);
+
+        $this->assertFlashLevel('success');
+
+        $this->assertSoftDeleted('documents', [
+            'id' => $tax_obligation->document_id,
+        ]);
+
+        $this->assertSoftDeleted('tax_obligations', [
+            'id' => $tax_obligation->id,
+        ]);
+    }
+
+    public function testItShouldNotAllowTwoTaxObligationsForTheSameBill()
+    {
+        $request = $this->getRequest();
+
+        $bill = $this->dispatch(new CreateDocument($request));
+
+        TaxObligation::create([
+            'company_id'  => $bill->company_id,
+            'document_id' => $bill->id,
+            'tax_type'    => 'DAS',
+            'competence'  => '2026-06',
+        ]);
+
+        $this->expectException(\Illuminate\Database\QueryException::class);
+
+        TaxObligation::create([
+            'company_id'  => $bill->company_id,
+            'document_id' => $bill->id,
+            'tax_type'    => 'INSS',
+            'competence'  => '2026-07',
+        ]);
+    }
+
+    public function testItShouldRejectTaxObligationWithoutDocument()
+    {
+        $this->expectException(\Illuminate\Database\QueryException::class);
+
+        TaxObligation::create([
+            'company_id'  => company_id(),
+            'document_id' => 999999999,
+            'tax_type'    => 'DAS',
+            'competence'  => '2026-06',
+        ]);
+    }
+
     public function testItShouldCreateBillWithAttachment()
     {
         Storage::fake('uploads');

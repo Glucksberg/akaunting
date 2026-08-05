@@ -37,7 +37,7 @@
                 <x-table.tbody>
                     @foreach($tax_obligations as $tax_obligation)
                         @php $bill = $tax_obligation->document; @endphp
-                        <x-table.tr href="{{ route('tax-obligations.show', $tax_obligation->id) }}">
+                        <x-table.tr href="{{ route('bills.show', $bill->id) }}">
                             <x-table.td class="w-3/12">
                                 <x-slot name="first" class="font-bold" override="class">
                                     <x-date :date="$bill->due_at" function="diffForHumans" />

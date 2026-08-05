@@ -168,6 +168,11 @@ class Document extends Model
         return $this->morphOne('App\Models\Common\Recurring', 'recurable');
     }
 
+    public function tax_obligation()
+    {
+        return $this->hasOne('App\Models\Document\TaxObligation', 'document_id');
+    }
+
     public function totals()
     {
         return $this->hasMany('App\Models\Document\DocumentTotal', 'document_id');
