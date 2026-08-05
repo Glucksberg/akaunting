@@ -38,7 +38,7 @@
                     </x-slot>
 
                     <x-slot name="body">
-                        <x-form.group.vendor name="contact_id" label="{{ trans_choice('general.vendors', 1) }}" />
+                        <x-form.group.vendor name="contact_id" label="{{ trans('tax_obligations.payee') }}" />
 
                         <x-form.group.category type="expense" :selected="$category_id" without-add-new />
                     </x-slot>
