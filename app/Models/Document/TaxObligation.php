@@ -36,6 +36,23 @@ class TaxObligation extends Model
         'created_at',
     ];
 
+    protected static function booted()
+    {
+        static::saving(function (TaxObligation $tax_obligation) {
+            $document_exists = Document::query()
+                ->withoutGlobalScopes()
+                ->where('documents.id', $tax_obligation->document_id)
+                ->where('documents.company_id', $tax_obligation->company_id)
+                ->where('documents.type', Document::BILL_TYPE)
+                ->whereNull('documents.deleted_at')
+                ->exists();
+
+            if (! $document_exists) {
+                throw new \DomainException('Tax obligation must reference an active bill from the same company.');
+            }
+        });
+    }
+
     public function document()
     {
         return $this->belongsTo(Document::class);

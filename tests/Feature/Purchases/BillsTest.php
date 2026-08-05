@@ -382,11 +382,25 @@ class BillsTest extends FeatureTestCase
 
     public function testItShouldRejectTaxObligationWithoutDocument()
     {
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(\DomainException::class);
 
         TaxObligation::create([
             'company_id'  => company_id(),
             'document_id' => 999999999,
+            'tax_type'    => 'DAS',
+            'competence'  => '2026-06',
+        ]);
+    }
+
+    public function testItShouldRejectTaxObligationForNonBillDocument()
+    {
+        $this->expectException(\DomainException::class);
+
+        $invoice = Document::factory()->invoice()->create();
+
+        TaxObligation::create([
+            'company_id'  => $invoice->company_id,
+            'document_id' => $invoice->id,
             'tax_type'    => 'DAS',
             'competence'  => '2026-06',
         ]);
