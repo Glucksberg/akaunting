@@ -70,6 +70,15 @@ class BillsTest extends FeatureTestCase
             ->assertSeeText(trans_choice('tax_obligations.tax_obligations', 2));
     }
 
+    public function testItShouldSeeTaxObligationCreatePage()
+    {
+        $this->loginAs()
+            ->get(route('tax-obligations.create'))
+            ->assertStatus(200)
+            ->assertSeeText(trans('general.title.new', ['type' => trans_choice('tax_obligations.tax_obligations', 1)]))
+            ->assertSee('public/js/purchases/tax-obligations.min.js', false);
+    }
+
     public function testItShouldCreateTaxObligationAsBill()
     {
         $vendor = Contact::factory()->vendor()->enabled()->create();
@@ -142,6 +151,63 @@ class BillsTest extends FeatureTestCase
             'currency_code' => default_currency(),
             'amount' => 1500,
         ]);
+    }
+
+    public function testItShouldCreateTaxObligationWithAttachment()
+    {
+        Storage::fake('uploads');
+        Carbon::setTestNow(Carbon::create(2026, 6, 29));
+
+        $vendor = Contact::factory()->vendor()->enabled()->create();
+        $category = Category::factory()->expense()->enabled()->create();
+
+        $file = new UploadedFile(
+            base_path('public/img/empty_pages/bills.png'),
+            'darf.png',
+            'image/png',
+            null,
+            true
+        );
+
+        $request = [
+            'tax_type' => 'DARF',
+            'competence' => '2026-06',
+            'issued_at' => '2026-06-29',
+            'due_at' => '2026-07-20',
+            'amount' => '110',
+            'contact_id' => $vendor->id,
+            'category_id' => $category->id,
+            'attachment' => [$file],
+        ];
+
+        $this->loginAs()
+            ->post(route('tax-obligations.store'), $request)
+            ->assertStatus(200);
+
+        $this->assertFlashLevel('success');
+
+        $tax_obligation = TaxObligation::first();
+
+        $this->assertNotNull($tax_obligation);
+
+        Storage::disk('uploads')->assertExists('2026/06/29/1/bills/darf.png');
+
+        $this->assertDatabaseHas('mediables', [
+            'mediable_type' => Document::class,
+            'mediable_id'   => $tax_obligation->document_id,
+            'tag'           => 'attachment',
+        ]);
+
+        $this->assertDatabaseHas('media', [
+            'disk'           => 'uploads',
+            'directory'      => '2026/06/29/1/bills',
+            'filename'       => 'darf',
+            'extension'      => 'png',
+            'mime_type'      => 'image/png',
+            'aggregate_type' => 'image',
+        ]);
+
+        Carbon::setTestNow();
     }
 
     public function testItShouldCreateBillWithAttachment()

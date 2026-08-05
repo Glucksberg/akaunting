@@ -13,6 +13,12 @@ class TaxObligation extends FormRequest
      */
     public function rules()
     {
+        $attachment = 'nullable';
+
+        if ($this->files->get('attachment')) {
+            $attachment = 'mimes:' . config('filesystems.mimes') . '|between:0,' . config('filesystems.max_size') * 1024;
+        }
+
         return [
             'tax_type'             => 'required|string|max:50',
             'competence'           => 'required|date_format:Y-m',
@@ -26,7 +32,7 @@ class TaxObligation extends FormRequest
             'revenue_code'         => 'nullable|string|max:255',
             'barcode'              => 'nullable|string',
             'notes'                => 'nullable|string',
-            'attachment.*'         => 'nullable|mimes:' . config('filesystems.mimes') . '|between:0,' . config('filesystems.max_size') * 1024,
+            'attachment.*'         => $attachment,
         ];
     }
 }

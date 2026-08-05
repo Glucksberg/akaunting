@@ -70,4 +70,6 @@
             </x-form>
         </x-form.container>
     </x-slot>
+
+    <x-script folder="purchases" file="tax-obligations" />
 </x-layouts.admin>

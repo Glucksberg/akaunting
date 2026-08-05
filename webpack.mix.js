@@ -42,6 +42,9 @@ mix
     .js('resources/assets/js/views/banking/transfers.js', 'public/js/banking/transfers.min.js')
     .js('resources/assets/js/views/banking/reconciliations.js', 'public/js/banking/reconciliations.min.js')
 
+    // Purchases
+    .js('resources/assets/js/views/purchases/tax-obligations.js', 'public/js/purchases/tax-obligations.min.js')
+
     // Common
     .js('resources/assets/js/views/common/contacts.js', 'public/js/common/contacts.min.js')
     .js('resources/assets/js/views/common/companies.js', 'public/js/common/companies.min.js')
