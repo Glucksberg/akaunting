@@ -32,6 +32,18 @@ const app = new Vue({
 
         return {
             form: form,
+            tax_type: form.tax_type,
         }
+    },
+
+    methods: {
+        onTaxTypeChange(value) {
+            this.tax_type = value;
+            this.form.tax_type = value;
+
+            if (value !== 'OTHER') {
+                this.form.tax_type_custom = '';
+            }
+        },
     },
 });

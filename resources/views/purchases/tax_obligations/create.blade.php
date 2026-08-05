@@ -18,9 +18,9 @@
                     </x-slot>
 
                     <x-slot name="body">
-                        <x-form.group.select name="tax_type" label="{{ trans_choice('general.types', 1) }}" :options="$tax_types" clearable="false" />
+                        <x-form.group.select name="tax_type" label="{{ trans_choice('general.types', 1) }}" :options="$tax_types" clearable="false" v-model="tax_type" change="onTaxTypeChange" />
 
-                        <x-form.group.text name="tax_type_custom" label="{{ trans('tax_obligations.custom_type') }}" placeholder="{{ trans('tax_obligations.custom_type_placeholder') }}" v-show="form.tax_type == 'OTHER'" />
+                        <x-form.group.text name="tax_type_custom" label="{{ trans('tax_obligations.custom_type') }}" placeholder="{{ trans('tax_obligations.custom_type_placeholder') }}" v-show="tax_type == 'OTHER'" />
 
                         <x-form.group.text name="competence" label="{{ trans('tax_obligations.competence') }}" placeholder="2026-06" />
 

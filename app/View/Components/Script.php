@@ -65,7 +65,17 @@ class Script extends Component
             $path .= $folder . '/';
         }
 
-        $path .= $file . '.min.js?v=' . $version;
+        $path .= $file . '.min.js';
+
+        if ($alias == 'core') {
+            $file_path = public_path(ltrim(str_replace('public/', '', $path), '/'));
+
+            if (file_exists($file_path)) {
+                $version = filemtime($file_path);
+            }
+        }
+
+        $path .= '?v=' . $version;
 
         return $path;
     }
